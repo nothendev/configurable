@@ -19,9 +19,9 @@ struct AuraConfig {
     #[default = 3.0]
     pub range: f32,
     #[tree]
-    pub rotation_mode: RotationModeConfig,
+    pub rotation_mode: RotationMode,
     #[tree]
-    #[default = &[Weapon, Click]]
+    #[default(MultiEnum::default(&[AuraRequires::Weapon, AuraRequires::Click]))]
     pub requires: MultiEnum<AuraRequires>,
 }
 
@@ -31,20 +31,11 @@ enum AuraRequires {
     Click
 }
 
-#[derive(NamedChoice, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(ChoiceConfigurable, Deserialize, Serialize, Debug)]
+#[default = Grim]
 enum RotationMode {
     Grim,
-    Custom
-}
-
-#[derive(ChoiceConfigurable, Deserialize, Serialize, Debug)]
-#[choice(RotationMode)]
-#[default = Grim]
-struct RotationModeConfig {
-    #[choice = Grim]
-    grim: (),
-    #[choice = Custom]
-    custom: CustomRotationModeConfig
+    Custom(CustomRotationModeConfig)
 }
 
 #[derive(Configurable, Deserialize, Serialize, Debug)]

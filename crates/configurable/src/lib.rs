@@ -61,7 +61,7 @@ pub trait Visitor {
         value: &mut HashSet<E>,
     ) {
     }
-    fn visit_choice<'a, C: ChoiceConfigurable>(&'a mut self, name: &'static str, value: &'a mut C) {
+    fn visit_choice_configurable<'a, C: ChoiceConfigurable>(&'a mut self, name: &'static str, default: C::Choice, value: &'a mut C) {
     }
     fn visit_configurable<'a, C: Configurable<Data = support::ConfigurableData>>(&'a mut self, name: &'static str, value: &'a mut C) {
     }
@@ -87,9 +87,16 @@ pub trait Configurable: Value {
 
 pub trait ChoiceConfigurable: Configurable {
     type Choice: NamedChoice;
+    #[doc(hidden)]
+    type Ref<'a>: 'a where Self: 'a;
+    #[doc(hidden)]
+    type Mut<'a>: 'a where Self: 'a;
 
     fn choice(&self) -> Self::Choice;
     fn set_choice(&mut self, choice: Self::Choice);
+
+    fn current(&self) -> Self::Ref<'_>;
+    fn current_mut(&mut self) -> Self::Mut<'_>;
 }
 
 pub trait NamedChoice: Clone + Copy + Hash + PartialEq + Eq + 'static {
@@ -163,6 +170,19 @@ impl StringArray {
 
     pub fn default(values: &'static [&'static str]) -> &'static [&'static str] {
         values
+    }
+}
+
+impl Deref for StringArray {
+    type Target = Vec<String>;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+
+impl DerefMut for StringArray {
+    fn deref_mut(&mut self) -> &mut Self::Target {
+        &mut self.0
     }
 }
 

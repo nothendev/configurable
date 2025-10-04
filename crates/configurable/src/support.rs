@@ -306,7 +306,11 @@ impl Data for StringArrayData {
     type Default = &'static [&'static str];
     type Range = ();
 
-    fn construct(name: &'static str, default: &'static [&'static str], _range: Self::Range) -> Self {
+    fn construct(
+        name: &'static str,
+        default: &'static [&'static str],
+        _range: Self::Range,
+    ) -> Self {
         Self { name, default }
     }
 }
