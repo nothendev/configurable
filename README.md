@@ -15,14 +15,23 @@ Big example:
 ```rust
 #[derive(Configurable, Deserialize, Serialize, Debug)]
 struct AuraConfig {
-    #[ranged(0.0..8.0)]
+    #[range(0.0..8.0)]
     #[default = 3.0]
     pub range: f32,
     #[tree]
-    pub rotation_mode: RotationModeConfig
+    pub rotation_mode: RotationModeConfig,
+    #[tree]
+    #[default = &[Weapon, Click]]
+    pub requires: MultiEnum<AuraRequires>,
 }
 
-#[derive(NamedChoice, Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(NamedChoice, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+enum AuraRequires {
+    Weapon,
+    Click
+}
+
+#[derive(NamedChoice, Debug, Clone, Copy, PartialEq, Eq, Hash)]
 enum RotationMode {
     Grim,
     Custom
@@ -40,10 +49,10 @@ struct RotationModeConfig {
 
 #[derive(Configurable, Deserialize, Serialize, Debug)]
 struct CustomRotationModeConfig {
-    #[ranged(0.1..180.0)]
+    #[range(0.1..180.0)]
     #[default = 90.0]
     yaw_speed: f32,
-    #[ranged(0.1..90.0)]
+    #[range(0.1..90.0)]
     #[default = 45.0]
     pitch_speed: f32,
     #[default = true]

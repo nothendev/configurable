@@ -5,3 +5,23 @@ edition = "2024"
 
 [dependencies]
 configurable-macros = { path = "../configurable-macros" }
+rkyv08 = { package = "rkyv", version = "0.8", optional = true }
+rkyv07 = { package = "rkyv", version = "0.7", optional = true }
+serde = { version = "1", optional = true, features = ["derive"] }
+
+[features]
+rkyv-07 = ["dep:rkyv07"]
+rkyv-08 = ["dep:rkyv08"]
+serde = ["dep:serde"]
+
+[[example]]
+name = "debug"
+path = "../../examples/debug.rs"
+
+[[example]]
+name = "egui"
+path = "../../examples/egui.rs"
+
+[dev-dependencies]
+eframe = "0.32.3"
+egui = "0.32.3"
